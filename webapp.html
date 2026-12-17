@@ -16,7 +16,7 @@
 .tile.hidden{background-image:repeating-linear-gradient(151deg,transparent 0 11px,#ffffff52 12px,#6c9ead3b 13px,transparent 14px 26px),repeating-linear-gradient(35deg,transparent 0 27px,#ffffff22 28px,#729eae28 29px,transparent 30px 43px),linear-gradient(140deg,#d5ebef,#a8ccd6)}
 .tile.revealed{background:#edf5f6;border-color:#a8c4cc;box-shadow:inset 0 1px 5px #102b461c}
 .clue{font-size:clamp(1.05rem,2.5vw,1.65rem);font-weight:900;line-height:1;text-shadow:0 1px white}
-.n1{color:#1769aa}.n2{color:#247a37}.n3{color:#c23b32}.n4{color:#543b9b}.n5{color:#8b2822}.n6{color:#16868a}.n7{color:#263238}.n8{color:#71808a}.clue.zero{color:#c8d9de}
+.n1{color:#1769aa}.n2{color:#247a37}.n3{color:#c23b32}.n4{color:#543b9b}.n5{color:#8b2822}.n6{color:#16868a}.n7{color:#263238}.n8{color:#71808a}.clue.zero{color:#c8d9de}.tile.revealed .clue.zero{color:#8ca5ac}
 .tile.legal{outline:2px solid #a67a34;outline-offset:-3px;box-shadow:inset 0 0 0 2px #fff8,0 0 0 1px #a67a3477}
 .tile.current{background:#f3e3c2;border-color:#a67a34}.explorer{position:absolute;width:21%;height:32%;right:3%;bottom:2%;filter:drop-shadow(0 1px 1px #102b46aa);pointer-events:none}
 .tile.station{position:relative;overflow:hidden;border:2px solid #f5f8fa;border-radius:45% 25% 5% 5%;background:linear-gradient(165deg,#f8fcfc 0 40%,#c4e0e7 41% 58%,#edf6f6 59%);}
@@ -58,11 +58,11 @@ body[data-heat="warm"]{--heat:#ce8b3e}body[data-heat="high"]{--heat:#ba3e31}
 (()=>{'use strict';
  const N=9,start={r:4,c:0},goal={r:4,c:8},dirs=[[-1,0],[1,0],[0,-1],[0,1]],around=[...dirs,[-1,-1],[-1,1],[1,-1],[1,1]],$=id=>document.getElementById(id),board=$('board');
  const deaths=['You have died of optimism.','The ice was thinner than anticipated. Considerably thinner.','You have been reassigned to marine biology.','The leopard seal was not interested in diplomacy.','Your expedition will be remembered for its brevity.','Cause of death: misplaced confidence in a number two.'];
- let cells,player,turns,probes,flagMode,probeMode,ended,logEntries,routeTrace=[];
+ let cells,player,turns,probes,flagMode,probeMode,ended,logEntries,routeTrace=[],safeTiles;
  const cell=(r,c)=>cells[r][c],key=(r,c)=>`${r},${c}`,inside=(r,c)=>r>=0&&c>=0&&r<N&&c<N;
  function pathExists(from=player){const q=[[from.r,from.c]],seen=new Set([key(from.r,from.c)]);for(let i=0;i<q.length;i++){let [r,c]=q[i];if(r===goal.r&&c===goal.c)return true;for(const [dr,dc]of dirs){let y=r+dr,x=c+dc,k=key(y,x);if(inside(y,x)&&!cell(y,x).hazard&&!seen.has(k)){seen.add(k);q.push([y,x])}}}return false}
  function windingPath(targetRow){let r=start.r,c=start.c,path=[[r,c]],vertical=Math.sign(targetRow-r),steps=Math.abs(targetRow-r);for(let i=0;i<steps;i++){r+=vertical;path.push([r,c])}while(c<goal.c){c++;path.push([r,c])}while(r!==goal.r){r+=Math.sign(goal.r-r);path.push([r,c])}return path}
- function init(){cells=Array.from({length:N},()=>Array.from({length:N},()=>({hazard:false,revealed:false,flag:false,probed:false})));player={...start};turns=0;probes=3;flagMode=false;probeMode=false;ended=false;logEntries=[];routeTrace=[];let safe=new Set();
+ function init(){cells=Array.from({length:N},()=>Array.from({length:N},()=>({hazard:false,revealed:false,flag:false,probed:false})));player={...start};turns=0;probes=3;flagMode=false;probeMode=false;ended=false;logEntries=[];routeTrace=[];let safe=new Set();safeTiles=safe;
    // Four winding routes use different rows and lengths. No route follows the straight centerline.
    const rows=[...Array(N).keys()].filter(r=>r!==start.r).sort(()=>Math.random()-.5).slice(0,4);for(const row of rows)for(const [r,c]of windingPath(row))safe.add(key(r,c));
    for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!safe.has(key(r,c))&&!(r===start.r&&c===start.c)&&!(r===goal.r&&c===goal.c)&&Math.random()<.24)cell(r,c).hazard=true;
@@ -70,13 +70,18 @@ body[data-heat="warm"]{--heat:#ce8b3e}body[data-heat="high"]{--heat:#ba3e31}
    const firstObstacle=2+Math.floor(Math.random()*6);
    for(let c=1;c<8;c++)cell(start.r,c).hazard=c===firstObstacle;
    if(!pathExists(start)){for(const [r,c] of windingPath(rows[0]))cell(r,c).hazard=false;}
-   cell(start.r,start.c).revealed=true;revealZeroRegion(start.r,start.c);record(`The party steps onto the floe. East is safe to begin; the straight route first breaks at column ${firstObstacle+1}.`);render();stats();message('Starting clue revealed. Choose a highlighted adjacent tile.');$('overlay').hidden=true;$('flagBtn').setAttribute('aria-pressed','false');$('flagBtn').textContent='Flag mode: Off';$('cancelProbeBtn').hidden=true;warn();}
+   // Give each safe first step a numbered boundary clue instead of a board-wide zero cascade.
+   for(const [dr,dc] of dirs){let r=start.r+dr,c=start.c+dc;if(inside(r,c)&&!cell(r,c).hazard)ensureNumbered(r,c);}
+   // Show the starting clue without opening a potentially board-wide zero region during setup.
+   cell(start.r,start.c).revealed=true;record(`The party steps onto the floe. East is safe to begin; the straight route first breaks at column ${firstObstacle+1}.`);render();stats();message('Starting clue revealed. Choose a highlighted adjacent tile.');$('overlay').hidden=true;$('flagBtn').setAttribute('aria-pressed','false');$('flagBtn').textContent='Flag mode: Off';$('cancelProbeBtn').hidden=true;warn();}
  function neighbors(r,c,diag=true){return(diag?around:dirs).map(([dr,dc])=>[r+dr,c+dc]).filter(([y,x])=>inside(y,x))}
  function clue(r,c){return neighbors(r,c).filter(([y,x])=>cell(y,x).hazard).length}
+ function ensureNumbered(r,c){if(clue(r,c)>0)return;let options=neighbors(r,c).filter(([y,x])=>!(y===start.r&&x===start.c)&&!(y===goal.r&&x===goal.c)&&!(y===start.r&&x===1)).sort(([y,x],[v,w])=>Number(safeTiles.has(key(y,x)))-Number(safeTiles.has(key(v,w))));for(const [y,x]of options){if(cell(y,x).hazard)continue;cell(y,x).hazard=true;if(pathExists(start)&&clue(r,c)>0)return;cell(y,x).hazard=false}}
  function revealZeroRegion(r,c){let queue=[[r,c]],seen=new Set();while(queue.length){let [y,x]=queue.shift(),k=key(y,x),t=cell(y,x);if(seen.has(k)||t.hazard)continue;seen.add(k);t.revealed=true;t.flag=false;if(clue(y,x)===0)for(const [ny,nx]of neighbors(y,x))if(!cell(ny,nx).hazard&&!seen.has(key(ny,nx)))queue.push([ny,nx])}}
  function render(){board.innerHTML='';for(let r=0;r<N;r++)for(let c=0;c<N;c++){let t=cell(r,c),b=document.createElement('button'),here=player.r===r&&player.c===c,isGoal=r===goal.r&&c===goal.c;b.type='button';b.className='tile';b.dataset.r=r;b.dataset.c=c;b.setAttribute('role','gridcell');
    if(isGoal){b.classList.add('station');b.innerHTML='<svg class="station-art" viewBox="0 0 48 42" aria-hidden="true"><path fill="#fff" d="M1 35 8 29l6 3 8-6 7 5 8-7 10 8v10H1z"/><path fill="#a92f32" stroke="#102b46" stroke-width="2" d="M9 20 24 7l15 13v15H9z"/><path fill="#f5f8fa" stroke="#102b46" stroke-width="1.5" d="M7 20 24 5l17 15H7z"/><path fill="#102b46" d="M21 23h7v12h-7z"/><path fill="#f5f8fa" d="M12 22h6v6h-6zm18 0h6v6h-6z"/><path stroke="#102b46" stroke-width="2" d="M30 11V3h5v12"/></svg>';b.setAttribute('aria-label','Mainland research station, destination')}
-   else if(t.revealed){b.classList.add('revealed');let n=clue(r,c);b.innerHTML=n?`<span class="clue n${n}">${n}</span>`:'<span class="clue zero">·</span>';b.setAttribute('aria-label',`${n} adjacent hazards`)}
+   else if(t.revealed&&t.hazard){b.classList.add('hazard');b.textContent='×';b.setAttribute('aria-label','Hazard revealed at end of expedition')}
+   else if(t.revealed){b.classList.add('revealed');let n=clue(r,c);b.innerHTML=`<span class="clue ${n===0?'zero':'n'+n}">${n}</span>`;b.setAttribute('aria-label',`${n} adjacent hazards`)}
    else if(t.probed){b.classList.add('probed',t.hazard?'probed-hazard':'probed-safe');b.innerHTML=t.hazard?'<span aria-label="Hazard detected">×</span>':`<span class="clue n${clue(r,c)}" aria-label="Safe; ${clue(r,c)} adjacent hazards">${clue(r,c)}</span>`;b.setAttribute('aria-label',t.hazard?'Probe result: hazard':'Probe result: safe; '+clue(r,c)+' adjacent hazards')}
    else {b.classList.add('hidden');b.textContent='';if(t.flag){b.classList.add('flagged');b.textContent='⚑'}}
    if(here){b.classList.add('current');b.insertAdjacentHTML('beforeend','<svg class="explorer" viewBox="0 0 24 30" aria-label="Explorer"><path fill="#a94d43" stroke="#102b46" stroke-width="1" d="M5 9h14l3 18H2z"/><circle cx="12" cy="5" r="4" fill="#d8b38d" stroke="#102b46"/><path fill="#102b46" d="M7 5a5 5 0 0 1 10 0z"/></svg>');b.setAttribute('aria-label',`Your position. ${clue(r,c)} adjacent hazards`)}
@@ -97,7 +102,7 @@ body[data-heat="warm"]{--heat:#ce8b3e}body[data-heat="high"]{--heat:#ba3e31}
    }
    if(flagMode){if(t.revealed||r===goal.r&&c===goal.c)return;t.flag=!t.flag;record(`${t.flag?'Flagged':'Cleared flag on'} row ${r+1}, column ${c+1}.`);render();return}
    if(!adj){message('Move to a highlighted adjacent tile.');return}if(t.flag){message('That tile is flagged. Clear its flag before moving.');return}
-   if(t.hazard){turn();t.revealed=true;routeTrace.push([r,c]);player={r,c};revealAllHazards();render();finish(false,deaths[Math.floor(Math.random()*deaths.length)]);return}
+   if(t.hazard){turn();t.revealed=true;routeTrace.push([r,c]);player={r,c};finish(false,deaths[Math.floor(Math.random()*deaths.length)]);return}
    turn([[r,c]]);player={r,c};routeTrace.push([r,c]);revealZeroRegion(r,c);record(`Safe step to row ${r+1}, column ${c+1}. Clue: ${clue(r,c)}.`);message(`Safe step. This tile has ${clue(r,c)} adjacent hazards.`);render();if(r===goal.r&&c===goal.c)finish(true,'The party reaches the mainland station with the charts intact.')
  }
  function probe(){
@@ -109,7 +114,7 @@ body[data-heat="warm"]{--heat:#ce8b3e}body[data-heat="high"]{--heat:#ba3e31}
  }
  function cancelProbe(){probeMode=false;$('cancelProbeBtn').hidden=true;$('probeBtn').textContent=`Probe nearby ice · ${probes} left`;render();message('Probe selection canceled. No turn or probe was spent.')}
  function revealAllHazards(){for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(cell(r,c).hazard)cell(r,c).revealed=true}
- function finish(win,text){ended=true;let ov=$('overlay');$('endTitle').textContent=win?'Expedition complete':'Lost to the floe';$('endText').textContent=text;ov.hidden=false;message(win?'The mainland station is reached.':'Route and hazards revealed for the record.');}
+ function finish(win,text){ended=true;revealAllHazards();render();let ov=$('overlay');$('endTitle').textContent=win?'Expedition complete':'Lost to the floe';$('endText').textContent=text;ov.hidden=false;message(win?'The mainland station is reached.':'Route and hazards revealed for the record.');}
  $('flagBtn').addEventListener('click',e=>{if(probeMode)cancelProbe();flagMode=!flagMode;e.currentTarget.setAttribute('aria-pressed',String(flagMode));e.currentTarget.textContent=`Flag mode: ${flagMode?'On':'Off'}`;message(flagMode?'Tap an unexplored tile to flag it.':'Flag mode off; select a highlighted move.')});$('probeBtn').addEventListener('click',probe);$('cancelProbeBtn').addEventListener('click',cancelProbe);$('restartBtn').addEventListener('click',init);$('playAgain').addEventListener('click',init);init();
 })();
 </script>
