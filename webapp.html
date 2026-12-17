@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thin Ice — Antarctic Expedition</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Merriweather:wght@400;700&display=swap');
+:root{--navy:#102B46;--ice:#B9DCE8;--snow:#F5F8FA;--slate:#40566B;--red:#a94d43;--gold:#c7964b;--line:#9bb8c4}
+*{box-sizing:border-box}body{margin:0;background:var(--snow);color:var(--slate);font:15px/1.65 Merriweather,Georgia,serif}h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif;color:var(--navy);line-height:1.1}button{font:inherit;cursor:pointer}a{color:var(--ice)}
+.masthead{background:var(--navy);color:var(--snow);text-align:center;padding:28px 18px 24px;border-bottom:5px solid var(--ice)}.masthead .eyebrow{margin:0;color:var(--ice);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase}.masthead h1{margin:5px 0;color:var(--snow);font-size:clamp(3rem,8vw,5rem);font-weight:500;letter-spacing:.05em}.masthead p{margin:0;color:#d5e4e9;font-size:.85rem}.wrap{max-width:1180px;margin:auto;padding:28px 20px 50px}.intro{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:18px}.intro h2{font-size:2rem;margin:0 0 5px}.intro p{margin:0;max-width:680px}.back{display:inline-block;color:var(--navy);font-size:.8rem;white-space:nowrap}.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:22px;margin-top:22px}.panel{border:1px solid #c4d5dc;background:#fff;box-shadow:0 8px 25px #102b4610}.board-panel{padding:16px}.board-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px}.board-top h3{font-size:1.45rem;margin:0}.legend{font-size:.7rem;color:var(--slate)}.board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;max-width:720px;margin:auto;touch-action:manipulation}.tile{position:relative;aspect-ratio:1;border:1px solid #8db4c2;border-radius:3px;background-color:#cce5eb;background-image:repeating-linear-gradient(142deg,transparent 0 17px,#ffffff55 18px,#729eae44 19px,transparent 20px 34px),linear-gradient(135deg,#e4f3f5,#afd4df);color:var(--navy);font-weight:700;font-size:clamp(.7rem,2vw,1rem);display:grid;place-items:center;padding:0;box-shadow:inset 0 1px #fff9;transition:filter .12s,transform .12s}.tile:hover:not(:disabled){filter:brightness(1.05);transform:translateY(-1px)}.tile:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.tile.hidden{color:transparent}.tile.current{background-color:var(--gold);background-image:linear-gradient(145deg,#f4dfb1,#c7964b);border-color:#91672f;box-shadow:0 0 0 2px #c7964b77}.tile.flagged:after{content:'⚑';position:absolute;right:3px;top:0;color:var(--red);font-size:1rem}.tile.station{background:#d9e7e0;background-image:linear-gradient(145deg,#f4f8f2,#afc8b7);color:var(--navy);font-size:1.25rem}.tile.hazard{background:#627783;color:white}.tile.probed{box-shadow:inset 0 0 0 3px var(--gold)}.tile:disabled{cursor:default}.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:15px}.action{border:1px solid var(--navy);background:var(--navy);color:white;padding:9px 14px;min-height:44px;font-size:.8rem}.action.secondary{background:white;color:var(--navy)}.action[aria-pressed="true"]{background:var(--gold);border-color:#91672f;color:#182c38}.message{min-height:28px;text-align:center;margin:11px 0 0;font-size:.82rem}.sidebar{display:grid;gap:14px;align-content:start}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px}.stat{padding:10px;background:var(--snow);border-left:3px solid var(--ice)}.stat span{display:block;font-size:.65rem;text-transform:uppercase;letter-spacing:.08em}.stat strong{display:block;color:var(--navy);font:600 1.4rem 'Cormorant Garamond',serif}.stat.temp{grid-column:1/-1}.stat.temp strong{color:var(--red)}.warning{margin:0 14px 13px;padding:9px 10px;background:#fff1df;border-left:3px solid var(--gold);font-size:.75rem}.warning.safe{background:#edf5f0;border-color:#6a9a7c}.side-section{padding:15px}.side-section h3{font-size:1.3rem;margin:0 0 8px}.side-section p,.side-section li{font-size:.76rem;margin-top:5px}.side-section ul{padding-left:18px;margin:6px 0}.log{height:180px;overflow:auto;list-style:none;margin:0;padding:0}.log li{border-top:1px solid #dce7eb;padding:6px 0;font-size:.7rem}.log li:first-child{border-top:0}.footer{text-align:center;border-top:1px solid var(--line);padding:16px;font-size:.68rem;color:#6e8290}.overlay{position:fixed;inset:0;z-index:10;background:#102b46dd;display:grid;place-items:center;padding:20px}.dialog{max-width:480px;width:100%;padding:30px;background:var(--snow);text-align:center;border:4px double var(--ice);box-shadow:0 20px 60px #0005}.dialog h2{font-size:2.4rem;margin:0 0 12px}.dialog p{font-size:.9rem}.dialog .action{margin-top:8px}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.overlay[hidden]{display:none}
+/* Editorial game board refinements */
+.board{max-width:610px;gap:3px;padding:8px;border:1px solid #7697a4;border-radius:14px;background:radial-gradient(ellipse at 48% 45%,#28546a,#102b46 78%);box-shadow:inset 0 0 18px #061b2a}
+.tile{border-radius:5px;background-image:repeating-linear-gradient(151deg,transparent 0 12px,#ffffff42 13px,#6c9ead33 14px,transparent 15px 28px),linear-gradient(135deg,#e7f4f5,#afd3dc);}
+.tile.hidden{background-image:repeating-linear-gradient(151deg,transparent 0 11px,#ffffff52 12px,#6c9ead3b 13px,transparent 14px 26px),repeating-linear-gradient(35deg,transparent 0 27px,#ffffff22 28px,#729eae28 29px,transparent 30px 43px),linear-gradient(140deg,#d5ebef,#a8ccd6)}
+.tile.revealed{background:#edf5f6;border-color:#a8c4cc;box-shadow:inset 0 1px 5px #102b461c}
+.clue{font-size:clamp(1.05rem,2.5vw,1.65rem);font-weight:900;line-height:1;text-shadow:0 1px white}
+.n1{color:#1769aa}.n2{color:#247a37}.n3{color:#c23b32}.n4{color:#543b9b}.n5{color:#8b2822}.n6{color:#16868a}.n7{color:#263238}.n8{color:#71808a}.clue.zero{color:#c8d9de}
+.tile.legal{outline:2px solid #a67a34;outline-offset:-3px;box-shadow:inset 0 0 0 2px #fff8,0 0 0 1px #a67a3477}
+.tile.current{background:#f3e3c2;border-color:#a67a34}.explorer{position:absolute;width:21%;height:32%;right:3%;bottom:2%;filter:drop-shadow(0 1px 1px #102b46aa);pointer-events:none}
+.tile.station{position:relative;overflow:hidden;border:2px solid #f5f8fa;border-radius:45% 25% 5% 5%;background:linear-gradient(165deg,#f8fcfc 0 40%,#c4e0e7 41% 58%,#edf6f6 59%);}
+.station-art{display:inline-grid;place-items:center;width:72%;height:65%;color:#a92f32;font-size:clamp(.8rem,2vw,1.35rem);text-shadow:0 1px #fff;filter:drop-shadow(1px 2px 1px #102b4655)}
+.tile.route-mark{box-shadow:inset 0 0 0 3px #c7964b}
+.tile.probed-safe{background:#e5f2e8;border-color:#5f9870;color:#247a37;}
+.tile.probed-hazard{background:#f4e5e1;border-color:#a94d43;color:#a92f32;}
+.tile.probe-candidate{outline:3px dashed #c7964b;outline-offset:-5px;}
+.tile.probed .clue{font-size:clamp(1rem,2.2vw,1.4rem)}
+.explorer{width:31%;height:42%;right:1%;bottom:0;}
+.tile.station{z-index:1;border:3px solid #f5f8fa;box-shadow:inset 0 0 0 2px #a92f32,0 0 0 2px #c7964b;}
+.station-art{width:88%;height:80%;object-fit:contain;}
+.warning.urgent{background:#f8d6c9;border-color:#bd3b2e;color:#681f1b;font-weight:700;animation:warnPulse .55s ease-in-out 2}
+.thermo{display:inline-block;position:relative;vertical-align:middle;width:13px;height:30px;margin:0 9px 0 2px;border:2px solid #40566b;border-radius:9px 9px 7px 7px;background:#fff;overflow:hidden}
+.thermo::after{content:"";position:absolute;bottom:-1px;left:1px;width:7px;height:var(--mercury,12%);border-radius:5px;background:var(--heat,#7aaebc);transition:height .3s ease,background .3s ease}
+body[data-heat="warm"]{--heat:#ce8b3e}body[data-heat="high"]{--heat:#ba3e31}
+.tremor{animation:floeTremor .65s ease-in-out 1}.tremor .tile{animation:fracture .65s ease-out 1}
+@keyframes floeTremor{20%{transform:translate(2px,-1px)}45%{transform:translate(-2px,1px)}70%{transform:translate(1px,1px)}}
+@keyframes fracture{35%{box-shadow:inset 0 0 0 2px #799eab}70%{filter:brightness(.88)}}
+@keyframes warnPulse{50%{background:#edae9c}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{grid-template-columns:1fr 1fr}.sidebar .stats{grid-column:1/-1}.log{height:135px}}
+@media(max-width:520px){body{font-size:14px}.wrap{padding:20px 12px 32px}.intro{grid-template-columns:1fr;gap:7px}.board-panel{padding:9px}.board{gap:3px}.tile{font-size:.68rem}.sidebar{grid-template-columns:1fr}.sidebar .stats{grid-column:auto}.board-top{align-items:flex-start;flex-direction:column}.legend{font-size:.65rem}.masthead{padding:22px 12px}.controls .action{flex:1;padding:8px 9px}}
+</style>
+</head>
+<body>
+<header class="masthead"><p class="eyebrow">A fictional polar expedition game</p><h1>Thin Ice</h1><p>Field notes from the southernmost crossing</p></header>
+<main class="wrap">
+ <section class="intro"><div><h2>Crossing the floe</h2><p>Chart a safe course from the floating ice to the mainland research station. Step only to an adjacent tile. Clues count hazardous neighboring ice. Use flags to mark suspicions, and spend one of your three probes to inspect nearby tiles. Every move and probe warms the expedition; after each fourth turn, new unexplored ice becomes hazardous.</p></div><a class="back" href="fromscratch.html">← Return to Antarctic sailing</a></section>
+ <div class="layout">
+  <section class="panel board-panel" aria-label="Expedition game board"><div class="board-top"><h3>Ice chart <span class="legend">· choose an adjacent tile to move</span></h3><span class="legend">⚑ flag mode marks a tile</span></div><div id="board" class="board" role="grid" aria-label="Nine by nine ice field"></div><div class="controls"><button class="action secondary" id="flagBtn" aria-pressed="false">Flag mode: Off</button><button class="action secondary" id="probeBtn">Probe nearby ice · 3 left</button><button class="action secondary" id="cancelProbeBtn" hidden>Cancel probe</button><button class="action" id="restartBtn">New expedition</button></div><p id="status" class="message" aria-live="polite">Choose an adjacent tile to begin your crossing.</p></section>
+  <aside class="sidebar"><section class="panel"><div class="stats"><div class="stat"><span>Turn</span><strong id="turns">0</strong></div><div class="stat"><span>Probes</span><strong id="probes">3</strong></div><div class="stat temp"><span>Air temperature</span><strong><i class="thermo" aria-hidden="true"></i><span id="temperature">−18°C</span></strong></div></div><p id="warning" class="warning safe">The floe is holding. Deterioration expected after turn 4.</p></section>
+   <section class="panel side-section"><h3>Expedition notes</h3><ul><li>Move only north, south, east, or west.</li><li>Numbers show adjacent hazards, including diagonals.</li><li>Select Probe, then choose one highlighted adjacent tile; canceling costs nothing.</li><li>Each fourth turn adds hazards to unexplored ice. Warming never closes every route from your position.</li><li>Reach the station at the mainland edge to win.</li></ul><p>Fictional entertainment only; not Antarctic survival guidance.</p></section>
+   <section class="panel side-section"><h3>Logbook</h3><ol id="log" class="log" aria-live="polite"></ol></section>
+  </aside>
+ </div>
+</main><footer class="footer">Southern Ocean Survey · Expedition game</footer><div id="overlay" class="overlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="endTitle"><h2 id="endTitle"></h2><p id="endText"></p><button class="action" id="playAgain">Set out again</button></section></div>
+<script>
+(()=>{'use strict';
+ const N=9,start={r:4,c:0},goal={r:4,c:8},dirs=[[-1,0],[1,0],[0,-1],[0,1]],around=[...dirs,[-1,-1],[-1,1],[1,-1],[1,1]],$=id=>document.getElementById(id),board=$('board');
+ const deaths=['You have died of optimism.','The ice was thinner than anticipated. Considerably thinner.','You have been reassigned to marine biology.','The leopard seal was not interested in diplomacy.','Your expedition will be remembered for its brevity.','Cause of death: misplaced confidence in a number two.'];
+ let cells,player,turns,probes,flagMode,probeMode,ended,logEntries,routeTrace=[];
+ const cell=(r,c)=>cells[r][c],key=(r,c)=>`${r},${c}`,inside=(r,c)=>r>=0&&c>=0&&r<N&&c<N;
+ function pathExists(from=player){const q=[[from.r,from.c]],seen=new Set([key(from.r,from.c)]);for(let i=0;i<q.length;i++){let [r,c]=q[i];if(r===goal.r&&c===goal.c)return true;for(const [dr,dc]of dirs){let y=r+dr,x=c+dc,k=key(y,x);if(inside(y,x)&&!cell(y,x).hazard&&!seen.has(k)){seen.add(k);q.push([y,x])}}}return false}
+ function windingPath(targetRow){let r=start.r,c=start.c,path=[[r,c]],vertical=Math.sign(targetRow-r),steps=Math.abs(targetRow-r);for(let i=0;i<steps;i++){r+=vertical;path.push([r,c])}while(c<goal.c){c++;path.push([r,c])}while(r!==goal.r){r+=Math.sign(goal.r-r);path.push([r,c])}return path}
+ function init(){cells=Array.from({length:N},()=>Array.from({length:N},()=>({hazard:false,revealed:false,flag:false,probed:false})));player={...start};turns=0;probes=3;flagMode=false;probeMode=false;ended=false;logEntries=[];routeTrace=[];let safe=new Set();
+   // Four winding routes use different rows and lengths. No route follows the straight centerline.
+   const rows=[...Array(N).keys()].filter(r=>r!==start.r).sort(()=>Math.random()-.5).slice(0,4);for(const row of rows)for(const [r,c]of windingPath(row))safe.add(key(r,c));
+   for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!safe.has(key(r,c))&&!(r===start.r&&c===start.c)&&!(r===goal.r&&c===goal.c)&&Math.random()<.24)cell(r,c).hazard=true;
+   // The first eastward tile is safe; the direct route's first obstacle varies each game.
+   const firstObstacle=2+Math.floor(Math.random()*6);
+   for(let c=1;c<8;c++)cell(start.r,c).hazard=c===firstObstacle;
+   if(!pathExists(start)){for(const [r,c] of windingPath(rows[0]))cell(r,c).hazard=false;}
+   cell(start.r,start.c).revealed=true;revealZeroRegion(start.r,start.c);record(`The party steps onto the floe. East is safe to begin; the straight route first breaks at column ${firstObstacle+1}.`);render();stats();message('Starting clue revealed. Choose a highlighted adjacent tile.');$('overlay').hidden=true;$('flagBtn').setAttribute('aria-pressed','false');$('flagBtn').textContent='Flag mode: Off';$('cancelProbeBtn').hidden=true;warn();}
+ function neighbors(r,c,diag=true){return(diag?around:dirs).map(([dr,dc])=>[r+dr,c+dc]).filter(([y,x])=>inside(y,x))}
+ function clue(r,c){return neighbors(r,c).filter(([y,x])=>cell(y,x).hazard).length}
+ function revealZeroRegion(r,c){let queue=[[r,c]],seen=new Set();while(queue.length){let [y,x]=queue.shift(),k=key(y,x),t=cell(y,x);if(seen.has(k)||t.hazard)continue;seen.add(k);t.revealed=true;t.flag=false;if(clue(y,x)===0)for(const [ny,nx]of neighbors(y,x))if(!cell(ny,nx).hazard&&!seen.has(key(ny,nx)))queue.push([ny,nx])}}
+ function render(){board.innerHTML='';for(let r=0;r<N;r++)for(let c=0;c<N;c++){let t=cell(r,c),b=document.createElement('button'),here=player.r===r&&player.c===c,isGoal=r===goal.r&&c===goal.c;b.type='button';b.className='tile';b.dataset.r=r;b.dataset.c=c;b.setAttribute('role','gridcell');
+   if(isGoal){b.classList.add('station');b.innerHTML='<svg class="station-art" viewBox="0 0 48 42" aria-hidden="true"><path fill="#fff" d="M1 35 8 29l6 3 8-6 7 5 8-7 10 8v10H1z"/><path fill="#a92f32" stroke="#102b46" stroke-width="2" d="M9 20 24 7l15 13v15H9z"/><path fill="#f5f8fa" stroke="#102b46" stroke-width="1.5" d="M7 20 24 5l17 15H7z"/><path fill="#102b46" d="M21 23h7v12h-7z"/><path fill="#f5f8fa" d="M12 22h6v6h-6zm18 0h6v6h-6z"/><path stroke="#102b46" stroke-width="2" d="M30 11V3h5v12"/></svg>';b.setAttribute('aria-label','Mainland research station, destination')}
+   else if(t.revealed){b.classList.add('revealed');let n=clue(r,c);b.innerHTML=n?`<span class="clue n${n}">${n}</span>`:'<span class="clue zero">·</span>';b.setAttribute('aria-label',`${n} adjacent hazards`)}
+   else if(t.probed){b.classList.add('probed',t.hazard?'probed-hazard':'probed-safe');b.innerHTML=t.hazard?'<span aria-label="Hazard detected">×</span>':`<span class="clue n${clue(r,c)}" aria-label="Safe; ${clue(r,c)} adjacent hazards">${clue(r,c)}</span>`;b.setAttribute('aria-label',t.hazard?'Probe result: hazard':'Probe result: safe; '+clue(r,c)+' adjacent hazards')}
+   else {b.classList.add('hidden');b.textContent='';if(t.flag){b.classList.add('flagged');b.textContent='⚑'}}
+   if(here){b.classList.add('current');b.insertAdjacentHTML('beforeend','<svg class="explorer" viewBox="0 0 24 30" aria-label="Explorer"><path fill="#a94d43" stroke="#102b46" stroke-width="1" d="M5 9h14l3 18H2z"/><circle cx="12" cy="5" r="4" fill="#d8b38d" stroke="#102b46"/><path fill="#102b46" d="M7 5a5 5 0 0 1 10 0z"/></svg>');b.setAttribute('aria-label',`Your position. ${clue(r,c)} adjacent hazards`)}
+   const adjacent=Math.abs(r-player.r)+Math.abs(c-player.c)===1,legal=adjacent&&!t.flag;b.classList.toggle('legal',legal);b.classList.toggle('probe-candidate',probeMode&&adjacent&&!t.revealed&&!t.probed&&!isGoal);if(ended&&routeTrace.some(([y,x])=>y===r&&x===c))b.classList.add('route-mark');b.disabled=ended||here||(!legal&&!isGoal&&!(t.revealed&&adjacent));b.addEventListener('click',()=>choose(r,c));board.appendChild(b)}}
+ function message(s){$('status').textContent=s}function record(s){logEntries.unshift(`Turn ${turns}: ${s}`);logEntries=logEntries.slice(0,18);$('log').innerHTML='';for(const v of logEntries){let li=document.createElement('li');li.textContent=v;$('log').appendChild(li)}}
+ function stats(){ $('turns').textContent=turns;$('probes').textContent=probes;let temp=Math.min(8,Math.floor(turns/2));$('temperature').textContent=`−${18-temp}°C`;$('probeBtn').textContent=`Probe nearby ice · ${probes} left`;let tube=document.querySelector('.thermo');if(tube)tube.style.setProperty('--mercury',`${Math.min(88,12+turns*8)}%`);document.body.dataset.heat=temp>=6?'high':temp>=3?'warm':'';warn()}
+ function warn(){let next=(Math.floor(turns/4)+1)*4,w=$('warning'),imminent=turns%4===3;w.textContent=turns>0&&turns%4===0?`WARMING EVENT: the floe has fractured. Next deterioration after turn ${next}.`:imminent?`NEXT MOVE: warming will fracture unexplored ice.`:`Warning: deterioration expected after turn ${next}.`;w.className='warning'+(turns>0&&turns%4===0||imminent?' urgent':' safe')}
+ function warm(exclude=[]){board.classList.remove('tremor');void board.offsetWidth;board.classList.add('tremor');setTimeout(()=>board.classList.remove('tremor'),700);let before=new Map();for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(cell(r,c).revealed||cell(r,c).probed&&!cell(r,c).hazard)before.set(key(r,c),clue(r,c));let candidates=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){let t=cell(r,c);if(!t.hazard&&!t.revealed&&!t.probed&&!t.flag&&!exclude.some(([y,x])=>y===r&&x===c)&&!(r===player.r&&c===player.c)&&!(r===goal.r&&c===goal.c))candidates.push([r,c])}
+   candidates.sort(()=>Math.random()-.5);let added=0;for(const [r,c]of candidates){if(added>=2)break;cell(r,c).hazard=true;if(pathExists()){added++}else cell(r,c).hazard=false}
+   let changed=[];for(const [k,old]of before){let [r,c]=k.split(',').map(Number),now=clue(r,c);if(now!==old)changed.push(`${old}→${now}`)}record(`Warming event: ${added} new hazards. ${changed.length?`${changed.length} revealed clue${changed.length===1?'':'s'} changed (${changed.slice(0,5).join(', ')}).`:'Revealed clues unchanged.'}`);message(`WARMING: ${added} new hazards formed. ${changed.length} revealed clue${changed.length?'s changed; inspect updated numbers.':'s remain accurate.'}`)}
+ function turn(exclude=[]){turns++;if(turns%4===0)warm(exclude);stats()}
+ function choose(r,c){
+   if(ended)return;
+   const t=cell(r,c),adj=Math.abs(r-player.r)+Math.abs(c-player.c)===1;
+   if(probeMode){
+     if(!adj||t.revealed||t.probed||(r===goal.r&&c===goal.c)){message('Select one highlighted adjacent unexplored tile to probe.');return}
+     probeMode=false;$('cancelProbeBtn').hidden=true;probes--;t.probed=true;turn([[r,c]]);record(`Probe result: row ${r+1}, column ${c+1} is ${t.hazard?'hazardous':'safe'}${t.hazard?'':`; clue ${clue(r,c)}`}.`);render();message(t.hazard?'Probe result: hazard detected. This tile is unsafe.':'Probe result: safe ice. Its clue shows adjacent hazards.');$('probeBtn').textContent=`Probe nearby ice · ${probes} left`;return
+   }
+   if(flagMode){if(t.revealed||r===goal.r&&c===goal.c)return;t.flag=!t.flag;record(`${t.flag?'Flagged':'Cleared flag on'} row ${r+1}, column ${c+1}.`);render();return}
+   if(!adj){message('Move to a highlighted adjacent tile.');return}if(t.flag){message('That tile is flagged. Clear its flag before moving.');return}
+   if(t.hazard){turn();t.revealed=true;routeTrace.push([r,c]);player={r,c};revealAllHazards();render();finish(false,deaths[Math.floor(Math.random()*deaths.length)]);return}
+   turn([[r,c]]);player={r,c};routeTrace.push([r,c]);revealZeroRegion(r,c);record(`Safe step to row ${r+1}, column ${c+1}. Clue: ${clue(r,c)}.`);message(`Safe step. This tile has ${clue(r,c)} adjacent hazards.`);render();if(r===goal.r&&c===goal.c)finish(true,'The party reaches the mainland station with the charts intact.')
+ }
+ function probe(){
+   if(ended)return;
+   if(probeMode){cancelProbe();return}
+   if(probes<=0){message('No probes remain.');return}
+   const inspectable=neighbors(player.r,player.c,false).some(([r,c])=>!cell(r,c).revealed&&!cell(r,c).probed&&!(r===goal.r&&c===goal.c));if(!inspectable){message('No adjacent unexplored tiles remain to probe.');return}
+   flagMode=false;$('flagBtn').setAttribute('aria-pressed','false');$('flagBtn').textContent='Flag mode: Off';probeMode=true;$('cancelProbeBtn').hidden=false;$('probeBtn').textContent='Select an adjacent tile…';render();message('Probe mode: select one highlighted adjacent unexplored tile. No turn or probe is spent until selection.')
+ }
+ function cancelProbe(){probeMode=false;$('cancelProbeBtn').hidden=true;$('probeBtn').textContent=`Probe nearby ice · ${probes} left`;render();message('Probe selection canceled. No turn or probe was spent.')}
+ function revealAllHazards(){for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(cell(r,c).hazard)cell(r,c).revealed=true}
+ function finish(win,text){ended=true;let ov=$('overlay');$('endTitle').textContent=win?'Expedition complete':'Lost to the floe';$('endText').textContent=text;ov.hidden=false;message(win?'The mainland station is reached.':'Route and hazards revealed for the record.');}
+ $('flagBtn').addEventListener('click',e=>{if(probeMode)cancelProbe();flagMode=!flagMode;e.currentTarget.setAttribute('aria-pressed',String(flagMode));e.currentTarget.textContent=`Flag mode: ${flagMode?'On':'Off'}`;message(flagMode?'Tap an unexplored tile to flag it.':'Flag mode off; select a highlighted move.')});$('probeBtn').addEventListener('click',probe);$('cancelProbeBtn').addEventListener('click',cancelProbe);$('restartBtn').addEventListener('click',init);$('playAgain').addEventListener('click',init);init();
+})();
+</script>
+</body>
+</html>

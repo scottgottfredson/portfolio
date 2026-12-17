@@ -1,0 +1,233 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Merriweather:wght@400;700&display=swap');
+
+:root {
+    color-scheme: light;
+    --navy: #102B46;
+    --glacier: #B9DCE8;
+    --snow: #F5F8FA;
+    --slate: #40566B;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--snow);
+    color: var(--slate);
+    font-family: "Merriweather", Georgia, serif;
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--navy);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 600;
+    line-height: 1.08;
+}
+
+.header {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(42px, 8vw, 88px) 24px 32px;
+    border-bottom: 5px solid var(--glacier);
+    background: var(--navy);
+    color: var(--snow);
+    text-align: center;
+}
+
+.header::before,
+.header::after {
+    position: absolute;
+    left: 50%;
+    width: min(78%, 720px);
+    height: 1px;
+    background: rgb(185 220 232 / 45%);
+    content: "";
+    transform: translateX(-50%);
+}
+
+.header::before { top: 20px; }
+.header::after { bottom: 17px; }
+
+.header h1 {
+    margin: 0 0 24px;
+    color: var(--snow);
+    font-size: clamp(3rem, 8vw, 5.8rem);
+    font-weight: 400;
+    letter-spacing: 0.035em;
+}
+
+.header nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 12px;
+}
+
+.header a {
+    display: inline-block;
+    padding: 7px 12px;
+    border: 1px solid transparent;
+    color: var(--glacier);
+    font-size: 0.78rem;
+    letter-spacing: 0.07em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.header a:hover,
+.header a:focus-visible {
+    border-color: var(--glacier);
+    background: var(--glacier);
+    color: var(--navy);
+    outline: none;
+}
+
+.main {
+    width: min(100%, 960px);
+    margin: 0 auto;
+    padding: clamp(42px, 7vw, 76px) clamp(20px, 5vw, 48px);
+}
+
+.main h2,
+.data h2 {
+    margin: 0 0 18px;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+}
+
+.main > p:first-of-type {
+    max-width: 680px;
+    margin: 0 0 42px;
+    color: var(--navy);
+    font-size: 1.08rem;
+    line-height: 1.9;
+}
+
+.main section {
+    margin: 0 0 48px;
+    padding: 26px clamp(20px, 4vw, 38px);
+    border-left: 3px solid var(--glacier);
+    background: #fff;
+}
+
+.main section h3,
+.main > h3 {
+    margin: 0 0 18px;
+    font-size: clamp(1.7rem, 3.5vw, 2.25rem);
+}
+
+.main ol {
+    margin: 0;
+    padding-left: 1.5em;
+}
+
+.main ol > li {
+    margin: 0 0 16px;
+    padding-left: 5px;
+    color: var(--navy);
+    font-weight: 700;
+}
+
+.main ul {
+    margin: 5px 0 0;
+    padding-left: 1.3em;
+    color: var(--slate);
+    font-size: 0.92rem;
+    font-weight: 400;
+}
+
+.feature-photo {
+    display: block;
+    width: 100%;
+    max-width: 760px;
+    height: auto;
+    margin: 0 auto 48px;
+    padding: 8px;
+    border: 1px solid #d4e1e7;
+    background: #fff;
+    box-shadow: 0 16px 38px rgb(16 43 70 / 14%);
+}
+
+.main iframe {
+    display: block;
+    width: 100%;
+    max-width: 760px;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    margin: 0 auto;
+    border: 0;
+    box-shadow: 0 12px 30px rgb(16 43 70 / 14%);
+}
+
+.main > p:has(iframe) {
+    margin: 0;
+}
+
+.data {
+    padding: clamp(38px, 6vw, 68px) max(20px, calc((100% - 1120px) / 2));
+    border-top: 1px solid #a6cbd9;
+    background: var(--glacier);
+}
+
+.data h2,
+.data > p {
+    max-width: 1120px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.data > p {
+    margin-top: 0;
+    margin-bottom: 30px;
+}
+
+.tableauPlaceholder {
+    width: 100%;
+    max-width: 1346px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: var(--snow);
+    box-shadow: 0 14px 34px rgb(16 43 70 / 12%);
+}
+
+.tableauPlaceholder .tableauViz {
+    max-width: 100%;
+}
+
+.tableauPlaceholder noscript img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+@media (max-width: 600px) {
+    body { font-size: 15px; }
+
+    .header { padding-right: 16px; padding-left: 16px; }
+
+    .header a {
+        padding: 7px 8px;
+        font-size: 0.68rem;
+    }
+
+    .main { padding: 40px 20px; }
+
+    .main section { margin-bottom: 38px; }
+
+    .data { padding: 38px 16px; }
+
+    .tableauPlaceholder { overflow-x: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
